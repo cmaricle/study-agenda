@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Agenda</title>
+<style>
+:root {
+  --primary: #7C9A92;
+  --primary-dark: #5F7A72;
+  --accent: #B8A99A;
+  --success: #9DB4A0;
+  --warning: #D4A574;
+  --bg: #FAF9F7;
+  --card: #FFFFFF;
+  --text: #3D4A4F;
+  --text2: #8A9499;
+  --border: #E8E6E3;
+  --hover: #F5F3F0;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
+button { cursor:pointer; border:none; font-family:inherit; font-size:inherit; }
+
+/* Desktop Layout */
+.container { max-width:1100px; margin:0 auto; padding:40px 48px 60px; }
+.page-header { margin-bottom:32px; }
+.page-title { font-size:24px; font-weight:600; color:var(--text); letter-spacing:-0.3px; }
+.page-subtitle { font-size:14px; color:var(--text2); margin-top:4px; }
+
+/* Main Grid - Desktop */
+.main-grid { display:grid; grid-template-columns:1fr 380px; gap:32px; }
+.left-column { display:flex; flex-direction:column; gap:24px; }
+.right-column { display:flex; flex-direction:column; gap:24px; }
+
+/* Cards */
+.card { background:var(--card); border-radius:12px; padding:24px; border:1px solid var(--border); }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.card-title { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text2); }
+
+/* Weekly Goal */
+.goal-banner { background:var(--card); border-radius:12px; padding:24px; border:1px solid var(--border); }
+.goal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.goal-title { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text2); }
+.goal-edit { background:var(--hover); color:var(--text); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:500; transition:background .2s; }
+.goal-edit:hover { background:var(--border); }
+.goal-progress { font-size:32px; font-weight:600; color:var(--text); letter-spacing:-0.5px; }
+.goal-progress span { font-size:20px; color:var(--text2); font-weight:400; }
+.goal-bar { background:var(--border); border-radius:100px; height:8px; overflow:hidden; margin:16px 0 12px; }
+.goal-fill { height:100%; background:var(--primary); border-radius:100px; transition:width .4s ease; }
+.goal-status { font-size:14px; color:var(--text2); }
+
+/* Stats Grid */
+.stats-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+.stat-card { background:var(--card); border-radius:12px; padding:20px; border:1px solid var(--border); text-align:center; }
+.stat-card .value { font-size:28px; font-weight:600; color:var(--primary-dark); letter-spacing:-0.5px; }
+.stat-card .label { font-size:12px; color:var(--text2); margin-top:4px; text-transform:uppercase; letter-spacing:0.3px; }
+
+/* Quick Log */
+.quick-log { background:var(--card); border-radius:12px; padding:24px; border:1px solid var(--border); }
+.quick-log h3 { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text2); margin-bottom:16px; }
+.log-form { display:flex; flex-direction:column; gap:16px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group label { font-size:12px; font-weight:500; color:var(--text2); }
+.form-group input, .form-group select, .form-group textarea { padding:10px 14px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; background:var(--bg); color:var(--text); transition:border-color .2s, background .2s; }
+.form-group textarea { resize:vertical; min-height:60px; line-height:1.5; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--primary); background:var(--card); }
+.btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:500; transition:all .2s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-dark); }
+.btn-sm { padding:8px 14px; font-size:13px; }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { border-color:var(--primary); background:var(--hover); }
+
+/* Section Header */
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.section-title { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text2); }
+.week-nav { display:flex; align-items:center; gap:8px; }
+.week-nav button { background:var(--bg); border:1px solid var(--border); padding:6px 12px; border-radius:6px; font-size:13px; color:var(--text); transition:all .2s; }
+.week-nav button:hover { background:var(--border); }
+.week-nav span { font-size:13px; font-weight:500; min-width:100px; text-align:center; color:var(--text); }
+
+/* Log Entries */
+.entries-section { background:var(--card); border-radius:12px; padding:24px; border:1px solid var(--border); min-height:300px; }
+.day-group { margin-bottom:20px; }
+.day-group:last-child { margin-bottom:0; }
+.day-header { font-size:13px; font-weight:500; color:var(--text2); margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+.day-header .day-total { color:var(--primary-dark); font-weight:600; }
+.log-entry { background:var(--bg); border-radius:8px; padding:12px 16px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; transition:background .2s; }
+.log-entry:hover { background:var(--hover); }
+.log-entry:last-child { margin-bottom:0; }
+.entry-info { display:flex; align-items:center; gap:12px; }
+.entry-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.entry-subject { font-size:14px; font-weight:500; color:var(--text); }
+.entry-right { display:flex; align-items:center; gap:12px; }
+.entry-hours { font-size:14px; font-weight:600; color:var(--primary-dark); }
+.entry-delete { background:none; color:var(--text2); font-size:16px; padding:4px; opacity:0.5; transition:all .2s; }
+.entry-delete:hover { color:var(--warning); opacity:1; }
+.entry-note { font-size:13px; color:var(--text2); margin-top:4px; line-height:1.4; }
+
+/* Empty State */
+.empty-state { text-align:center; padding:40px 20px; color:var(--text2); }
+.empty-state .empty-icon { font-size:32px; margin-bottom:12px; opacity:0.5; }
+.empty-state p { font-size:14px; }
+
+/* Modal */
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(61,74,79,0.4); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--card); border-radius:16px; padding:28px; width:100%; max-width:360px; border:1px solid var(--border); }
+.modal h3 { font-size:18px; font-weight:600; margin-bottom:20px; color:var(--text); }
+.modal .form-group { margin-bottom:16px; }
+.modal-actions { display:flex; gap:12px; margin-top:24px; }
+.modal-actions button { flex:1; }
+
+/* Toast */
+.toast { position:fixed; top:24px; left:50%; transform:translateX(-50%); background:var(--text); color:#fff; padding:12px 24px; border-radius:8px; font-size:13px; font-weight:500; z-index:200; opacity:0; transition:opacity .3s; pointer-events:none; }
+.toast.show { opacity:1; }
+
+/* Subject Manager */
+.subject-list { margin-top:16px; max-height:200px; overflow-y:auto; }
+.subject-item { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+.subject-item:last-child { border-bottom:none; }
+.subject-left { display:flex; align-items:center; gap:10px; }
+.subject-color { width:14px; height:14px; border-radius:4px; }
+
+/* Calendar */
+.calendar-card { background:var(--card); border-radius:12px; padding:24px; border:1px solid var(--border); }
+.calendar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.calendar-header h3 { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text2); }
+.calendar-nav { display:flex; align-items:center; gap:6px; }
+.calendar-nav button { background:var(--bg); border:1px solid var(--border); padding:6px 10px; border-radius:6px; font-size:13px; color:var(--text); transition:all .2s; }
+.calendar-nav button:hover { background:var(--border); }
+.calendar-nav .month-label { font-size:14px; font-weight:500; min-width:130px; text-align:center; color:var(--text); }
+.calendar-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+.calendar-day-label { text-align:center; font-size:11px; font-weight:500; color:var(--text2); padding:4px 0 10px; }
+.calendar-day { aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; cursor:pointer; transition:all .2s; background:var(--bg); }
+.calendar-day:hover { background:var(--border); transform:scale(1.05); }
+.calendar-day.empty { background:transparent; cursor:default; }
+.calendar-day.empty:hover { transform:none; background:transparent; }
+.calendar-day.today { box-shadow:inset 0 0 0 2px var(--primary); }
+.calendar-day .day-num { font-weight:500; line-height:1; }
+.calendar-day .day-hours { font-size:9px; font-weight:600; margin-top:3px; color:var(--text2); }
+.calendar-day.has-hours .day-hours { color:inherit; }
+.calendar-day.level-1 { background:rgba(124,154,146,0.15); }
+.calendar-day.level-2 { background:rgba(124,154,146,0.3); }
+.calendar-day.level-3 { background:rgba(124,154,146,0.5); color:var(--text); }
+.calendar-day.level-4 { background:rgba(124,154,146,0.7); color:#fff; }
+.calendar-day.level-5 { background:var(--primary); color:#fff; }
+.calendar-day.other-month { opacity:0.35; }
+.calendar-legend { display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:16px; font-size:11px; color:var(--text2); }
+.calendar-legend-box { width:14px; height:14px; border-radius:4px; }
+.calendar-month-total { font-size:14px; color:var(--text2); margin-top:12px; }
+.calendar-month-total span { font-weight:600; color:var(--primary-dark); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .container { padding:24px; }
+  .main-grid { grid-template-columns:1fr; }
+  .right-column { order:-1; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- Goal Edit Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <h3>Set Weekly Goal</h3>
+    <div class="form-group">
+      <label>Hours per week</label>
+      <input type="number" id="goal-input" min="1" max="100" value="35">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeGoalModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subject Modal -->
+<div class="modal-overlay" id="subject-modal">
+  <div class="modal">
+    <h3>Manage Subjects</h3>
+    <div class="form-group">
+      <label>Add New Subject</label>
+      <input type="text" id="new-subject-input" placeholder="Subject name...">
+    </div>
+    <div class="form-group">
+      <label>Color</label>
+      <select id="new-subject-color">
+        <option value="#7C9A92">Sage</option>
+        <option value="#8FA4B8">Slate Blue</option>
+        <option value="#A8B5A0">Moss</option>
+        <option value="#C4A98C">Warm Sand</option>
+        <option value="#B89B9B">Dusty Rose</option>
+        <option value="#9EA3A8">Stone</option>
+        <option value="#A3C1AD">Seafoam</option>
+        <option value="#D4B59E">Taupe</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="addSubject()" style="margin-bottom:16px;">Add Subject</button>
+    <div class="subject-list" id="subject-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeSubjectModal()" style="width:100%;">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">Study Agenda</h1>
+    <p class="page-subtitle">Track your study hours and stay on target</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column -->
+    <div class="left-column">
+      <!-- Calendar -->
+      <div class="calendar-card">
+        <div class="calendar-header">
+          <h3>Calendar</h3>
+          <div class="calendar-nav">
+            <button onclick="changeMonth(-1)">&larr;</button>
+            <span class="month-label" id="month-label">January 2026</span>
+            <button onclick="changeMonth(1)">&rarr;</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div class="calendar-legend">
+          <span>Less</span>
+          <div class="calendar-legend-box" style="background:var(--bg);"></div>
+          <div class="calendar-legend-box" style="background:rgba(124,154,146,0.15);"></div>
+          <div class="calendar-legend-box" style="background:rgba(124,154,146,0.3);"></div>
+          <div class="calendar-legend-box" style="background:rgba(124,154,146,0.5);"></div>
+          <div class="calendar-legend-box" style="background:rgba(124,154,146,0.7);"></div>
+          <div class="calendar-legend-box" style="background:var(--primary);"></div>
+          <span>More</span>
+        </div>
+        <div class="calendar-month-total" id="month-total"></div>
+      </div>
+
+      <!-- Study Log -->
+      <div class="entries-section">
+        <div class="section-header">
+          <div class="section-title">Study Log</div>
+          <div class="week-nav">
+            <button onclick="changeWeek(-1)">&larr;</button>
+            <span id="week-label">This Week</span>
+            <button onclick="changeWeek(1)">&rarr;</button>
+          </div>
+        </div>
+        <div id="entries-container"></div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <!-- Weekly Goal -->
+      <div class="goal-banner">
+        <div class="goal-header">
+          <div class="goal-title">Weekly Goal</div>
+          <button class="goal-edit" onclick="openGoalModal()">Edit</button>
+        </div>
+        <div class="goal-progress"><span id="week-hours">0</span> / <span id="week-goal">35</span> <span>hours</span></div>
+        <div class="goal-bar"><div class="goal-fill" id="goal-fill" style="width:0%"></div></div>
+        <div class="goal-status" id="goal-status">Keep going!</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="value" id="stat-today">0h</div><div class="label">Today</div></div>
+        <div class="stat-card"><div class="value" id="stat-week">0h</div><div class="label">This Week</div></div>
+        <div class="stat-card"><div class="value" id="stat-total">0h</div><div class="label">All Time</div></div>
+      </div>
+
+      <!-- Quick Log -->
+      <div class="quick-log">
+        <h3>Log Study Time</h3>
+        <div class="log-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="log-date">
+            </div>
+            <div class="form-group">
+              <label>Hours</label>
+              <input type="number" id="log-hours" min="0.25" max="24" step="0.25" placeholder="1.5">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <div style="display:flex; gap:8px;">
+              <select id="log-subject" style="flex:1;"></select>
+              <button class="btn btn-outline btn-sm" onclick="openSubjectModal()" title="Manage subjects">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes <span style="font-weight:400; color:var(--text2);">(optional)</span></label>
+            <textarea id="log-notes" placeholder="What did you study?" rows="2"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="addLogEntry()" style="width:100%;">Log Time</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'study_agenda_data';
+
+const DEFAULT_SUBJECTS = [
+  { id: 's1', name: 'Biology', color: '#7C9A92' },
+  { id: 's2', name: 'Chemistry', color: '#8FA4B8' },
+  { id: 's3', name: 'Physics', color: '#A8B5A0' },
+  { id: 's4', name: 'Psychology', color: '#C4A98C' },
+  { id: 's5', name: 'CARS', color: '#B89B9B' },
+  { id: 's6', name: 'Other', color: '#9EA3A8' }
+];
+
+function getDefaultData() {
+  return {
+    weeklyGoal: 35,
+    subjects: DEFAULT_SUBJECTS,
+    entries: []
+  };
+}
+
+let data;
+let currentWeekOffset = 0;
+let currentMonthOffset = 0;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { data = JSON.parse(saved); }
+    else { data = getDefaultData(); saveData(); }
+    // Ensure subjects exist for old data
+    if (!data.subjects) { data.subjects = DEFAULT_SUBJECTS; saveData(); }
+  } catch(e) { data = getDefaultData(); saveData(); }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// Date helpers
+function getToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getWeekStart(offset = 0) {
+  const now = new Date();
+  now.setDate(now.getDate() - now.getDay() + (offset * 7));
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getWeekEnd(offset = 0) {
+  const start = getWeekStart(offset);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  return end;
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function formatWeekLabel(offset) {
+  if (offset === 0) return 'This Week';
+  if (offset === -1) return 'Last Week';
+  if (offset === 1) return 'Next Week';
+  const start = getWeekStart(offset);
+  const end = getWeekEnd(offset);
+  return start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' - ' +
+         end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function isDateInWeek(dateStr, offset) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const start = getWeekStart(offset);
+  const end = getWeekEnd(offset);
+  end.setHours(23, 59, 59);
+  return d >= start && d <= end;
+}
+
+// Stats
+function getTodayHours() {
+  const today = getToday();
+  return data.entries.filter(e => e.date === today).reduce((sum, e) => sum + e.hours, 0);
+}
+
+function getWeekHours(offset = 0) {
+  return data.entries.filter(e => isDateInWeek(e.date, offset)).reduce((sum, e) => sum + e.hours, 0);
+}
+
+function getTotalHours() {
+  return data.entries.reduce((sum, e) => sum + e.hours, 0);
+}
+
+// Subjects
+function getSubject(id) {
+  return data.subjects.find(s => s.id === id) || { name: 'Unknown', color: '#8E8E93' };
+}
+
+function populateSubjectSelect() {
+  const sel = document.getElementById('log-subject');
+  sel.innerHTML = '';
+  data.subjects.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+  });
+}
+
+function openSubjectModal() {
+  document.getElementById('subject-modal').classList.add('show');
+  renderSubjectList();
+}
+
+function closeSubjectModal() {
+  document.getElementById('subject-modal').classList.remove('show');
+  populateSubjectSelect();
+}
+
+function renderSubjectList() {
+  const container = document.getElementById('subject-list');
+  container.innerHTML = '';
+  data.subjects.forEach(s => {
+    container.innerHTML += `
+      <div class="subject-item">
+        <div class="subject-left">
+          <div class="subject-color" style="background:${s.color}"></div>
+          <span>${s.name}</span>
+        </div>
+        <button class="entry-delete" onclick="deleteSubject('${s.id}')">&times;</button>
+      </div>
+    `;
+  });
+}
+
+function addSubject() {
+  const name = document.getElementById('new-subject-input').value.trim();
+  const color = document.getElementById('new-subject-color').value;
+  if (!name) { showToast('Enter a subject name'); return; }
+  data.subjects.push({ id: 's' + Date.now(), name, color });
+  saveData();
+  document.getElementById('new-subject-input').value = '';
+  renderSubjectList();
+  showToast('Subject added!');
+}
+
+function deleteSubject(id) {
+  if (data.subjects.length <= 1) { showToast('Keep at least one subject'); return; }
+  data.subjects = data.subjects.filter(s => s.id !== id);
+  saveData();
+  renderSubjectList();
+}
+
+// Goal
+function openGoalModal() {
+  document.getElementById('goal-input').value = data.weeklyGoal;
+  document.getElementById('goal-modal').classList.add('show');
+}
+
+function closeGoalModal() {
+  document.getElementById('goal-modal').classList.remove('show');
+}
+
+function saveGoal() {
+  const val = parseFloat(document.getElementById('goal-input').value);
+  if (val > 0) {
+    data.weeklyGoal = val;
+    saveData();
+    render();
+    showToast('Goal updated!');
+  }
+  closeGoalModal();
+}
+
+// Log Entry
+function addLogEntry() {
+  const date = document.getElementById('log-date').value;
+  const hours = parseFloat(document.getElementById('log-hours').value);
+  const subjectId = document.getElementById('log-subject').value;
+  const notes = document.getElementById('log-notes').value.trim();
+
+  if (!date) { showToast('Select a date'); return; }
+  if (!hours || hours <= 0) { showToast('Enter hours'); return; }
+  if (!subjectId) { showToast('Select a subject'); return; }
+
+  data.entries.push({
+    id: 'e' + Date.now(),
+    date,
+    hours,
+    subjectId,
+    notes,
+    timestamp: new Date().toISOString()
+  });
+  saveData();
+
+  // Reset form
+  document.getElementById('log-hours').value = '';
+  document.getElementById('log-notes').value = '';
+
+  // Switch to that week if not visible
+  if (!isDateInWeek(date, currentWeekOffset)) {
+    // Find the right week offset
+    const entryDate = new Date(date + 'T12:00:00');
+    const thisWeekStart = getWeekStart(0);
+    const diffWeeks = Math.floor((entryDate - thisWeekStart) / (7 * 86400000));
+    currentWeekOffset = diffWeeks;
+  }
+
+  render();
+  showToast('Study time logged!');
+}
+
+function deleteEntry(id) {
+  data.entries = data.entries.filter(e => e.id !== id);
+  saveData();
+  render();
+}
+
+// Week Navigation
+function changeWeek(delta) {
+  currentWeekOffset += delta;
+  render();
+}
+
+// Month Navigation
+function changeMonth(delta) {
+  currentMonthOffset += delta;
+  renderCalendar();
+}
+
+// Calendar
+function getMonthData(offset) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + offset;
+  const d = new Date(year, month, 1);
+  return { year: d.getFullYear(), month: d.getMonth() };
+}
+
+function formatMonthLabel(offset) {
+  const { year, month } = getMonthData(offset);
+  const d = new Date(year, month, 1);
+  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function getFirstDayOfMonth(year, month) {
+  return new Date(year, month, 1).getDay();
+}
+
+function getHoursForDate(dateStr) {
+  return data.entries.filter(e => e.date === dateStr).reduce((sum, e) => sum + e.hours, 0);
+}
+
+function getHoursLevel(hours) {
+  if (hours === 0) return 0;
+  if (hours < 1) return 1;
+  if (hours < 2) return 2;
+  if (hours < 4) return 3;
+  if (hours < 6) return 4;
+  return 5;
+}
+
+function formatDateKey(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function renderCalendar() {
+  const { year, month } = getMonthData(currentMonthOffset);
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDay = getFirstDayOfMonth(year, month);
+  const today = getToday();
+
+  document.getElementById('month-label').textContent = formatMonthLabel(currentMonthOffset);
+
+  const grid = document.getElementById('calendar-grid');
+  let html = '';
+
+  // Day labels
+  const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  dayLabels.forEach(d => {
+    html += `<div class="calendar-day-label">${d}</div>`;
+  });
+
+  // Previous month days
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const prevYear = month === 0 ? year - 1 : year;
+  const prevMonthDays = getDaysInMonth(prevYear, prevMonth);
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const day = prevMonthDays - i;
+    const dateStr = formatDateKey(prevYear, prevMonth, day);
+    const hours = getHoursForDate(dateStr);
+    const level = getHoursLevel(hours);
+    html += `<div class="calendar-day other-month ${level > 0 ? 'level-' + level + ' has-hours' : ''}" onclick="selectCalendarDate('${dateStr}')">
+      <span class="day-num">${day}</span>
+      ${hours > 0 ? `<span class="day-hours">${hours}h</span>` : ''}
+    </div>`;
+  }
+
+  // Current month days
+  let monthTotal = 0;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = formatDateKey(year, month, day);
+    const hours = getHoursForDate(dateStr);
+    monthTotal += hours;
+    const level = getHoursLevel(hours);
+    const isToday = dateStr === today;
+    html += `<div class="calendar-day ${isToday ? 'today' : ''} ${level > 0 ? 'level-' + level + ' has-hours' : ''}" onclick="selectCalendarDate('${dateStr}')">
+      <span class="day-num">${day}</span>
+      ${hours > 0 ? `<span class="day-hours">${hours}h</span>` : ''}
+    </div>`;
+  }
+
+  // Next month days to fill grid
+  const totalCells = firstDay + daysInMonth;
+  const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  const nextMonth = month === 11 ? 0 : month + 1;
+  const nextYear = month === 11 ? year + 1 : year;
+  for (let day = 1; day <= remainingCells; day++) {
+    const dateStr = formatDateKey(nextYear, nextMonth, day);
+    const hours = getHoursForDate(dateStr);
+    const level = getHoursLevel(hours);
+    html += `<div class="calendar-day other-month ${level > 0 ? 'level-' + level + ' has-hours' : ''}" onclick="selectCalendarDate('${dateStr}')">
+      <span class="day-num">${day}</span>
+      ${hours > 0 ? `<span class="day-hours">${hours}h</span>` : ''}
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+
+  // Month total
+  document.getElementById('month-total').innerHTML = `Total this month: <span>${monthTotal.toFixed(1)}h</span>`;
+}
+
+function selectCalendarDate(dateStr) {
+  document.getElementById('log-date').value = dateStr;
+  showToast('Date selected: ' + formatDate(dateStr));
+}
+
+// Render
+function render() {
+  // Set today's date as default
+  document.getElementById('log-date').value = getToday();
+
+  // Render calendar
+  renderCalendar();
+
+  // Stats
+  const todayH = getTodayHours();
+  const weekH = getWeekHours(0);
+  const totalH = getTotalHours();
+  document.getElementById('stat-today').textContent = todayH + 'h';
+  document.getElementById('stat-week').textContent = weekH + 'h';
+  document.getElementById('stat-total').textContent = totalH + 'h';
+
+  // Goal
+  const currentWeekH = getWeekHours(0);
+  const goal = data.weeklyGoal;
+  const pct = Math.min(100, Math.round((currentWeekH / goal) * 100));
+  document.getElementById('week-hours').textContent = currentWeekH;
+  document.getElementById('week-goal').textContent = goal;
+  document.getElementById('goal-fill').style.width = pct + '%';
+
+  let status = '';
+  const remaining = goal - currentWeekH;
+  if (pct >= 100) {
+    status = 'Goal achieved! Great work!';
+  } else if (pct >= 75) {
+    status = `Almost there! ${remaining.toFixed(1)}h to go`;
+  } else if (pct >= 50) {
+    status = `Halfway! ${remaining.toFixed(1)}h remaining`;
+  } else {
+    status = `${remaining.toFixed(1)}h to reach your goal`;
+  }
+  document.getElementById('goal-status').textContent = status;
+
+  // Week label
+  document.getElementById('week-label').textContent = formatWeekLabel(currentWeekOffset);
+
+  // Entries for current view week
+  const weekEntries = data.entries.filter(e => isDateInWeek(e.date, currentWeekOffset));
+
+  // Group by date
+  const byDate = {};
+  weekEntries.forEach(e => {
+    if (!byDate[e.date]) byDate[e.date] = [];
+    byDate[e.date].push(e);
+  });
+
+  // Sort dates descending
+  const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+  const container = document.getElementById('entries-container');
+
+  if (sortedDates.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <p>No study sessions logged for this week</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  sortedDates.forEach(date => {
+    const entries = byDate[date];
+    const dayTotal = entries.reduce((sum, e) => sum + e.hours, 0);
+
+    html += `<div class="day-group">`;
+    html += `<div class="day-header"><span>${formatDate(date)}</span><span class="day-total">${dayTotal}h total</span></div>`;
+
+    entries.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    entries.forEach(entry => {
+      const subject = getSubject(entry.subjectId);
+      html += `
+        <div class="log-entry">
+          <div class="entry-info">
+            <div class="entry-dot" style="background:${subject.color}"></div>
+            <div>
+              <div class="entry-subject">${subject.name}</div>
+              ${entry.notes ? `<div class="entry-note">${escapeHtml(entry.notes)}</div>` : ''}
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-hours">${entry.hours}h</div>
+            <button class="entry-delete" onclick="deleteEntry('${entry.id}')">&times;</button>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+// Init
+loadData();
+populateSubjectSelect();
+render();
+</script>
+</body>
+</html>
